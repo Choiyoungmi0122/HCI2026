@@ -1,0 +1,53 @@
+/**
+ * PromptBranchHistory container styles
+ * 
+ * Displays StepCards horizontally in a row with horizontal scrolling.
+ * The StepCard component itself is defined in StepCard.css
+ */
+.prompt-branch-history {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 20px 0;
+}
+
+.prompt-branch-history.empty {
+  padding: 40px;
+  text-align: center;
+  color: #999;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 20px;
+  width: 100%;
+  padding: 0;
+}
+
+/* Horizontal layout: StepCards should have fixed width */
+.timeline .step-card {
+  width: 550px;
+  flex: 0 0 auto;
+}
+
+/* 가로 스크롤 스타일 */
+.prompt-branch-history::-webkit-scrollbar {
+  height: 8px;
+}
+
+.prompt-branch-history::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.prompt-branch-history::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+.prompt-branch-history::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+

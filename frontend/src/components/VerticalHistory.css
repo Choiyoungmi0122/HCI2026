@@ -1,0 +1,23 @@
+/**
+ * VerticalHistory container styles
+ * 
+ * Displays StepCards in a vertical column with vertical scrolling.
+ * The StepCard component itself is defined in StepCard.css
+ */
+.vertical-history {
+  /* height: 1000px; */
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 10px;
+}
+
+.vertical-history.empty {
+  padding: 40px;
+  text-align: center;
+  color: #999;
+}
+

@@ -1,0 +1,54 @@
+.outputs-interface-select {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.select-container {
+  background: white;
+  border-radius: 12px;
+  padding: 30px;
+  width: 100%;
+  max-width: 500px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  text-align: center;
+}
+
+.interface-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.interface-options button {
+  padding: 14px;
+  border-radius: 8px;
+  border: 2px solid #4CAF50;
+  background: white;
+  color: #4CAF50;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.interface-options button:hover {
+  background: #4CAF50;
+  color: white;
+}
+
+.back-button {
+  margin-top: 12px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  background: #f44336;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+

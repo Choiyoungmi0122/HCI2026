@@ -1,0 +1,43 @@
+.outputs-viewer {
+  max-width: 2000px;
+  margin: 0;
+  padding: 20px;
+}
+
+.viewer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  background: white;
+  padding: 16px 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.viewer-header button {
+  padding: 10px 18px;
+  border-radius: 6px;
+  border: 2px solid #4CAF50;
+  background: white;
+  color: #4CAF50;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.viewer-header button:hover {
+  background: #4CAF50;
+  color: white;
+}
+
+.error {
+  color: #f44336;
+}
+
+.empty {
+  color: #777;
+  text-align: center;
+}
+
+
