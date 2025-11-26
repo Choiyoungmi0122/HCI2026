@@ -15,6 +15,19 @@ function Experiment() {
   const modeParam = new URLSearchParams(location.search).get('mode')
   const interfaceParam = new URLSearchParams(location.search).get('interface')
 
+  useEffect(() => {
+    if (!sessionId) return
+    if (modeParam === 'history') {
+      const targetSearch = new URLSearchParams()
+      targetSearch.set('interface', 'PROMPTBRANCH')
+      targetSearch.set('mode', 'history')
+      const targetUrl = `/interface/${sessionId}?${targetSearch.toString()}`
+      if (location.pathname.startsWith('/session/')) {
+        navigate(targetUrl, { replace: true })
+      }
+    }
+  }, [sessionId, modeParam, location.pathname, navigate])
+
   const {
     prompt,
     setPrompt,

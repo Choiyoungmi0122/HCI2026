@@ -105,9 +105,40 @@ def get_session(session_id: str, db: Session = Depends(get_db)):
     raise HTTPException(status_code=404, detail="Session not found")
 
 
+def _latest_outputs_session(user_id: str) -> Optional[SessionResponse]:
+    """outputs/<user_id> 안에서 가장 최근 세션 폴더를 SessionResponse로 변환"""
+    user_dir = OUTPUTS_DIR / user_id
+    if not user_dir.exists() or not user_dir.is_dir():
+        return None
+
+    session_dirs = [p for p in user_dir.iterdir() if p.is_dir()]
+    if not session_dirs:
+        return None
+
+    latest_dir = max(session_dirs, key=lambda p: p.stat().st_mtime)
+    latest_mtime = datetime.utcfromtimestamp(latest_dir.stat().st_mtime)
+    synthetic_session_id = f"{user_id}__{latest_dir.name}"
+    return SessionResponse(
+        id=synthetic_session_id,
+        user_id=user_id,
+        interface_type=None,
+        task_id=None,
+        created_at=latest_mtime,
+    )
+
+
 @app.get("/api/session/by-user/{user_id}", response_model=SessionResponse)
 def get_session_by_user(user_id: str, db: Session = Depends(get_db)):
-    """특정 user_id로 생성된 최신 세션 조회"""
+    """
+    특정 user_id의 최신 세션 조회.
+
+    Playback 용 코드(ex. TASK A, TASK B)는 outputs/<user_id>를 우선 확인하고,
+    존재하지 않는 경우에만 DB의 최신 세션을 반환한다.
+    """
+    outputs_session = _latest_outputs_session(user_id)
+    if outputs_session:
+        return outputs_session
+
     session = (
         db.query(Session)
         .filter(Session.user_id == user_id)
@@ -273,42 +304,48 @@ def get_steps(session_id: str, db: Session = Depends(get_db)):
     if not OUTPUTS_DIR.exists():
         return []
     
-    # outputs 폴더의 모든 user_id 폴더를 확인
+    def build_step_responses(user_id: str, folder_name: str, session_dir: Path, response_session_id: str):
+        steps_data = _build_steps_from_files(user_id, folder_name, session_dir)
+        result = []
+        for step_data in steps_data:
+            created_at_str = step_data.get('created_at', datetime.utcnow().isoformat())
+            try:
+                if isinstance(created_at_str, str):
+                    created_at_dt = datetime.fromisoformat(created_at_str.replace('Z', '+00:00'))
+                else:
+                    created_at_dt = created_at_str
+            except:
+                created_at_dt = datetime.utcnow()
+
+            prompt_text = step_data.get('prompt', '')
+            result.append(StepResponse(
+                id=f"{response_session_id}-{step_data['step_index']}",
+                session_id=response_session_id,
+                step_index=step_data['step_index'],
+                prompt=prompt_text,
+                image_url=step_data.get('image_url'),
+                image_path=step_data.get('image_path'),
+                prompt_path=step_data.get('prompt_path'),
+                created_at=created_at_dt,
+                originalPromptEn=step_data.get('originalPromptEn') or (prompt_text if not step_data.get('displayPromptKo') else None),
+                displayPromptKo=step_data.get('displayPromptKo')
+            ))
+        return result
+
+    # outputs 전용 session_id 패턴 (user_id__folder_name)을 우선 처리
+    if "__" in session_id:
+        owner, folder = session_id.split("__", 1)
+        session_dir = OUTPUTS_DIR / owner / folder
+        if session_dir.exists() and session_dir.is_dir():
+            return build_step_responses(owner, folder, session_dir, session_id)
+
+    # 구 버전 session_id (폴더명만) 대응: 모든 user 폴더 검색
     for user_dir in OUTPUTS_DIR.iterdir():
         if not user_dir.is_dir():
             continue
         session_dir = user_dir / session_id
         if session_dir.exists() and session_dir.is_dir():
-            # outputs 폴더에서 step 파일들을 읽어옴
-            steps_data = _build_steps_from_files(user_dir.name, session_id, session_dir)
-            # StepResponse 형식으로 변환
-            result = []
-            for step_data in steps_data:
-                # ISO 문자열을 datetime으로 변환
-                created_at_str = step_data.get('created_at', datetime.utcnow().isoformat())
-                try:
-                    if isinstance(created_at_str, str):
-                        created_at_dt = datetime.fromisoformat(created_at_str.replace('Z', '+00:00'))
-                    else:
-                        created_at_dt = created_at_str
-                except:
-                    created_at_dt = datetime.utcnow()
-                
-                # For backward compatibility, use prompt as fallback
-                prompt_text = step_data.get('prompt', '')
-                result.append(StepResponse(
-                    id=f"{session_id}-{step_data['step_index']}",
-                    session_id=session_id,
-                    step_index=step_data['step_index'],
-                    prompt=prompt_text,  # Fallback for backward compatibility
-                    image_url=step_data.get('image_url'),
-                    image_path=step_data.get('image_path'),
-                    prompt_path=step_data.get('prompt_path'),
-                    created_at=created_at_dt,
-                    originalPromptEn=step_data.get('originalPromptEn') or (prompt_text if not step_data.get('displayPromptKo') else None),
-                    displayPromptKo=step_data.get('displayPromptKo')
-                ))
-            return result
+            return build_step_responses(user_dir.name, session_id, session_dir, session_id)
     
     return []
 

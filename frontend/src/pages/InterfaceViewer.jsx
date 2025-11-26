@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import VerticalHistory from '../components/VerticalHistory'
 import PromptBranchHistory from '../components/PromptBranchHistory'
@@ -9,7 +9,8 @@ function InterfaceViewer() {
   const { sessionId } = useParams()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const interfaceType = searchParams.get('interface') || 'VERTICAL'
+  const interfaceTypeParam = searchParams.get('interface')
+  const interfaceType = interfaceTypeParam || (mode === 'history' ? 'PROMPTBRANCH' : 'VERTICAL')
   const mode = searchParams.get('mode') || null
   const [isInterfaceModalOpen, setInterfaceModalOpen] = useState(false)
 
@@ -35,6 +36,15 @@ function InterfaceViewer() {
       </div>
     )
   }
+
+  useEffect(() => {
+    if (!sessionId || mode !== 'history') return
+    if (interfaceTypeParam === 'PROMPTBRANCH') return
+    const params = new URLSearchParams()
+    params.set('interface', 'PROMPTBRANCH')
+    params.set('mode', 'history')
+    navigate(`/interface/${sessionId}?${params.toString()}`, { replace: true })
+  }, [sessionId, mode, interfaceTypeParam, navigate])
 
   return (
     <div className="interface-viewer">

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getSessionByUserId } from '../api/session'
-import { getSavedUserSessions } from '../api/outputs'
 import './ExperimentLauncher.css'
 
 function ExperimentLauncher() {
@@ -17,27 +16,10 @@ function ExperimentLauncher() {
     }
     setLoading(true)
     try {
-      // 먼저 outputs 폴더에서 세션 찾기
-      let outputsData
-      try {
-        outputsData = await getSavedUserSessions(trimmed)
-      } catch (outputsError) {
-        outputsData = null
-      }
-      
-      if (outputsData && outputsData.sessions && outputsData.sessions.length > 0) {
-        // outputs 폴더에 세션이 있으면 첫 번째 세션 사용
-        const firstSession = outputsData.sessions[0]
-        navigate('/history/select', {
-          state: { sessionId: firstSession.session_id, mode: 'history' },
-        })
-      } else {
-        // outputs에 없으면 DB에서 찾기
-        const session = await getSessionByUserId(trimmed)
-        navigate('/history/select', {
-          state: { sessionId: session.id, mode: 'history' },
-        })
-      }
+      const session = await getSessionByUserId(trimmed)
+      navigate('/history/select', {
+        state: { sessionId: session.id, mode: 'history' },
+      })
     } catch (error) {
       console.error('Failed to load history session:', error)
       window.alert('해당 실험 번호로 저장된 세션을 찾을 수 없습니다.')

@@ -36,7 +36,7 @@ function HistoryInterfaceSelect() {
             세로형 히스토리
           </button>
           <button onClick={() => handleSelect('PROMPTBRANCH')}>
-            가로형 PromptBranch
+            가로형 히스토리
           </button>
         </div>
         <button className="back-button" onClick={() => handleSelect('BACK')}>
